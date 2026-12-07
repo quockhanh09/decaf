@@ -31,6 +31,7 @@ import VietnameseTranslator, {
   translateArticle,
   translateLawName,
   translateLawType,
+  translateLegalMetadata,
   translateMinistry,
   translateTocLabel,
   translateUiText,
@@ -38,10 +39,11 @@ import VietnameseTranslator, {
 import { lawCatalog } from './data/law.js'
 import './App.css'
 
-const KOREAN_KEYS = [
-  'ㅂ', 'ㅈ', 'ㄷ', 'ㄱ', 'ㅅ', 'ㅛ', 'ㅕ', 'ㅑ', 'ㅐ', 'ㅔ',
-  'ㅁ', 'ㄴ', 'ㅇ', 'ㄹ', 'ㅎ', 'ㅗ', 'ㅓ', 'ㅏ', 'ㅣ', 'ㆍ',
-  'ㅋ', 'ㅌ', 'ㅊ', 'ㅍ', 'ㅠ', 'ㅜ', 'ㅡ', '10ㆍ27법난', '법률', '시행령',
+const INPUT_KEYS = [
+  'a', 'ă', 'â', 'b', 'c', 'd', 'đ', 'e', 'ê', 'g',
+  'h', 'i', 'k', 'l', 'm', 'n', 'o', 'ô', 'ơ', 'p',
+  'q', 'r', 's', 't', 'u', 'ư', 'v', 'x', 'y',
+  'Sự kiện 27/10', 'Luật', 'Nghị định',
 ]
 
 function HighlightText({ text, keyword }) {
@@ -61,7 +63,7 @@ function HighlightText({ text, keyword }) {
 export default function App() {
   // 'home' -> 'current-laws' -> 'law-detail'
   const [screen, setScreen] = useState('home')
-  const [isVietnamese, setIsVietnamese] = useState(false)
+  const [isVietnamese, setIsVietnamese] = useState(true)
 
   // Global full-page zoom & fullscreen
   const [pageZoom, setPageZoom] = useState(100)
@@ -80,7 +82,7 @@ export default function App() {
   // Screen 1 states
   const [searchScope, setSearchScope] = useState('법령정보')
   const [homeQuery, setHomeQuery] = useState('')
-  const [recentKeywords, setRecentKeywords] = useState(['10ㆍ27법난', '현행법령'])
+  const [recentKeywords, setRecentKeywords] = useState(['Sự kiện 27/10', 'Luật hiện hành'])
   const [customShortcuts, setCustomShortcuts] = useState([])
   const [shortcutModalOpen, setShortcutModalOpen] = useState(false)
   const [newShortcutLabel, setNewShortcutLabel] = useState('')
@@ -133,20 +135,20 @@ export default function App() {
   const toggleLanguage = () => {
     const next = !isVietnamese
     setIsVietnamese(next)
-    notify(next ? 'Đã chuyển sang giao diện Tiếng Việt.' : '한국어 화면으로 전환했습니다.')
+    notify(next ? 'Đã chuyển sang giao diện tiếng Việt.' : 'Switched to English.')
   }
 
   const toggleBrowserFullscreen = async () => {
     try {
       if (!document.fullscreenElement) {
         await document.documentElement.requestFullscreen()
-        notify(isVietnamese ? 'Đã bật chế độ toàn màn hình.' : '전체화면 모드로 전환했습니다.')
+        notify(isVietnamese ? 'Đã bật chế độ toàn màn hình.' : 'Full-screen mode enabled.')
       } else {
         await document.exitFullscreen()
-        notify(isVietnamese ? 'Đã thoát chế độ toàn màn hình.' : '전체화면 모드를 종료했습니다.')
+        notify(isVietnamese ? 'Đã thoát chế độ toàn màn hình.' : 'Full-screen mode disabled.')
       }
     } catch {
-      notify(isVietnamese ? 'Nhấn F11 để bật toàn màn hình.' : '브라우저에서 F11 키로 전체화면을 전환할 수 있습니다.')
+      notify(isVietnamese ? 'Nhấn F11 để bật toàn màn hình.' : 'Press F11 to use full-screen mode.')
     }
   }
 
@@ -248,28 +250,28 @@ export default function App() {
       notify(
         isVietnamese
           ? `Đã sao chép ${pickedIds.length} điều khoản.`
-          : `선택한 ${pickedIds.length}개 조문을 복사했습니다.`,
+          : `Copied ${pickedIds.length} selected article(s).`,
       )
       return
     }
     navigator.clipboard?.writeText(readerRef.current?.innerText || '').catch(() => {})
-    notify(isVietnamese ? 'Đã sao chép toàn bộ nội dung.' : '법령 본문 전체를 복사했습니다.')
+    notify(isVietnamese ? 'Đã sao chép toàn bộ nội dung.' : 'Copied the complete document.')
   }
 
   const handleSpeak = () => {
     if (!('speechSynthesis' in window)) {
-      notify(isVietnamese ? 'Trình duyệt không hỗ trợ đọc giọng nói.' : '이 브라우저는 음성지원을 지원하지 않습니다.')
+      notify(isVietnamese ? 'Trình duyệt không hỗ trợ đọc giọng nói.' : 'This browser does not support text-to-speech.')
       return
     }
     if (window.speechSynthesis.speaking) {
       window.speechSynthesis.cancel()
-      notify(isVietnamese ? 'Đã dừng đọc.' : '음성 읽기를 중지했습니다.')
+      notify(isVietnamese ? 'Đã dừng đọc.' : 'Stopped reading.')
       return
     }
     const utterance = new SpeechSynthesisUtterance(readerRef.current?.innerText || '')
-    utterance.lang = isVietnamese ? 'vi-VN' : 'ko-KR'
+    utterance.lang = isVietnamese ? 'vi-VN' : 'en-US'
     window.speechSynthesis.speak(utterance)
-    notify(isVietnamese ? 'Đang đọc nội dung văn bản...' : '법령 본문을 음성으로 읽습니다.')
+    notify(isVietnamese ? 'Đang đọc nội dung văn bản...' : 'Reading the document aloud...')
   }
 
   const triggerFileDownload = () => {
@@ -283,7 +285,7 @@ export default function App() {
           : 'text/plain;charset=utf-8'
     const payload =
       ext === 'html'
-        ? `<!doctype html><html lang="${isVietnamese ? 'vi' : 'ko'}"><meta charset="utf-8"><title>${saveModal.title}</title><body><pre style="font-family:'Malgun Gothic',sans-serif;white-space:pre-wrap;">${saveModal.content}</pre></body></html>`
+        ? `<!doctype html><html lang="${isVietnamese ? 'vi' : 'en'}"><meta charset="utf-8"><title>${saveModal.title}</title><body><pre style="font-family:system-ui,sans-serif;white-space:pre-wrap;">${saveModal.content}</pre></body></html>`
         : saveModal.content
 
     const blob = new Blob([payload], { type: mime })
@@ -297,7 +299,7 @@ export default function App() {
     notify(
       isVietnamese
         ? `Đã lưu tệp ${saveModal.filename}.${ext}.`
-        : `${saveModal.filename}.${ext} 파일을 저장했습니다.`,
+        : `Saved ${saveModal.filename}.${ext}.`,
     )
   }
 
@@ -334,7 +336,7 @@ export default function App() {
         <div className="util-strip-inner">
           <div className="gov-banner">
             <span className="kr-badge">KR</span>
-            <span>{translateUiText('govBanner', isVietnamese, '이 누리집은 대한민국 공식 전자정부 누리집입니다.')}</span>
+            <span>{translateUiText('govBanner', isVietnamese)}</span>
           </div>
 
           <div className="util-right">
@@ -344,10 +346,10 @@ export default function App() {
               className="util-link"
               onClick={() =>
                 setInfoModal({
-                  title: isVietnamese ? 'Đăng nhập' : '국가법령정보센터 로그인',
+                  title: isVietnamese ? 'Đăng nhập' : 'National Law Information Center sign-in',
                   body: isVietnamese
                     ? 'Đăng nhập bằng định danh số công, chứng thư số hoặc tài khoản thành viên.'
-                    : '공공 디지털원패스, 공동·금융인증서 또는 일반 회원 아이디로 로그인할 수 있습니다.',
+                    : 'Sign in with Digital OnePass, a public or banking certificate, or a member account.',
                 })
               }
             >
@@ -358,31 +360,20 @@ export default function App() {
               className="util-link"
               onClick={() =>
                 setInfoModal({
-                  title: isVietnamese ? 'Đăng ký tài khoản' : '회원가입 안내',
+                  title: isVietnamese ? 'Đăng ký tài khoản' : 'Create an account',
                   body: isVietnamese
                     ? 'Đăng ký để lưu luật quan tâm, tủ luật cá nhân và đồng bộ lịch sử tìm kiếm.'
-                    : '회원가입 후 관심법령 알림, 나만의 법령집, 최근 검색어 동기화 서비스를 이용할 수 있습니다.',
+                    : 'Create an account to save favorite laws, build a personal collection, and sync search history.',
                 })
               }
             >
               {translateUiText('signup', isVietnamese, '회원가입')}
             </button>
-            <button
-              type="button"
-              className="util-link"
-              onClick={() => {
-                setIsVietnamese(false)
-                notify('Korean Law Information Center (English)')
-              }}
-            >
-              English
-            </button>
-
-            <div className="page-zoom-box" title="화면 전체 배율 조절">
+            <div className="page-zoom-box" title={isVietnamese ? 'Điều chỉnh tỷ lệ trang' : 'Adjust page zoom'}>
               <button
                 type="button"
                 className="page-zoom-btn"
-                aria-label="화면 축소"
+                aria-label={isVietnamese ? 'Thu nhỏ trang' : 'Zoom out'}
                 onClick={() => adjustPageZoom(-10)}
               >
                 <Minus size={11} />
@@ -390,7 +381,7 @@ export default function App() {
               <button
                 type="button"
                 className="page-zoom-val"
-                title="100%로 초기화"
+                title={isVietnamese ? 'Đặt lại tỷ lệ 100%' : 'Reset zoom to 100%'}
                 onClick={() => setPageZoom(100)}
               >
                 {pageZoom}%
@@ -398,7 +389,7 @@ export default function App() {
               <button
                 type="button"
                 className="page-zoom-btn"
-                aria-label="화면 확대"
+                aria-label={isVietnamese ? 'Phóng to trang' : 'Zoom in'}
                 onClick={() => adjustPageZoom(10)}
               >
                 <Plus size={11} />
@@ -406,8 +397,10 @@ export default function App() {
               <button
                 type="button"
                 className="page-zoom-btn"
-                title={isFullscreen ? '전체화면 종료' : '전체화면 (Full Screen)'}
-                aria-label="전체화면 전환"
+                title={isVietnamese
+                  ? isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'
+                  : isFullscreen ? 'Exit full screen' : 'Full screen'}
+                aria-label={isVietnamese ? 'Chuyển toàn màn hình' : 'Toggle full screen'}
                 onClick={toggleBrowserFullscreen}
               >
                 <Maximize2 size={11} />
@@ -428,15 +421,15 @@ export default function App() {
             <span className="site-logo-emblem">
               <span className="taegeuk-mark" aria-hidden="true" />
               <span className="logo-text-wrap">
-                <span className="logo-sub">{translateUiText('ministry', isVietnamese, '법제처')}</span>
+                <span className="logo-sub">{translateUiText('ministry', isVietnamese)}</span>
                 <span className="logo-main">
-                  {translateUiText('centerName', isVietnamese, '국가법령정보센터')}
+                  {translateUiText('centerName', isVietnamese)}
                 </span>
               </span>
             </span>
           </button>
 
-          <nav className="site-gnb" aria-label="주요 메뉴">
+          <nav className="site-gnb" aria-label={isVietnamese ? 'Menu chính' : 'Main navigation'}>
             <button
               type="button"
               className={`gnb-item ${screen === 'current-laws' || screen === 'law-detail' ? 'active' : ''}`}
@@ -489,13 +482,13 @@ export default function App() {
             <button
               type="button"
               className="gnb-menu-btn"
-              aria-label="전체메뉴"
+              aria-label={isVietnamese ? 'Tất cả danh mục' : 'All categories'}
               onClick={() =>
                 setInfoModal({
-                  title: isVietnamese ? 'Tất cả danh mục' : '국가법령정보센터 전체메뉴',
+                  title: isVietnamese ? 'Tất cả danh mục' : 'All categories',
                   body: isVietnamese
                     ? 'Luật hiện hành · Lịch sử luật · Quy định hành chính · Luật địa phương · Án lệ · Giải thích pháp luật · Điều ước'
-                    : '현행법령 · 연혁법령 · 행정규칙 · 자치법규 · 판례 · 헌재결정례 · 법령해석례 · 조약 · 영문법령',
+                    : 'Current laws · Historical laws · Administrative rules · Local regulations · Cases · Legal interpretations · Treaties · English legislation',
                 })
               }
             >
@@ -514,12 +507,12 @@ export default function App() {
             <span className="blue-accent">
               {translateUiText('heroPrefix', isVietnamese, '법제처')}
             </span>
-            {isVietnamese ? ' ' : '는 우리나라의 모든 '}
-            {translateUiText('heroMid', isVietnamese, '')}{' '}
+            {' '}
+            {translateUiText('heroMid', isVietnamese)}{' '}
             <span className="blue-accent">
-              {translateUiText('heroHighlight', isVietnamese, '법령정보')}
+              {translateUiText('heroHighlight', isVietnamese)}
             </span>
-            {translateUiText('heroSuffix', isVietnamese, '를 제공합니다.')}
+            {translateUiText('heroSuffix', isVietnamese)}
           </h1>
 
           <form className="home-search-row" onSubmit={handleHomeSearch}>
@@ -528,7 +521,7 @@ export default function App() {
                 className="home-scope-select"
                 value={searchScope}
                 onChange={(e) => setSearchScope(e.target.value)}
-                aria-label="검색 대상"
+                aria-label={isVietnamese ? 'Phạm vi tìm kiếm' : 'Search scope'}
               >
                 <option value="법령정보">{translateUiText('scopeAll', isVietnamese, '법령정보')}</option>
                 <option value="현행법령">{translateUiText('scopeCurrent', isVietnamese, '현행법령')}</option>
@@ -546,8 +539,8 @@ export default function App() {
                 <button
                   type="button"
                   className="home-kbd-btn"
-                  title="한글 가상 키보드"
-                  aria-label="입력도구"
+                  title={isVietnamese ? 'Bàn phím tiếng Việt' : 'Vietnamese keyboard'}
+                  aria-label={isVietnamese ? 'Công cụ nhập' : 'Input tools'}
                   onClick={() => setKbdTarget((prev) => (prev === 'home' ? null : 'home'))}
                 >
                   <Keyboard size={18} />
@@ -555,7 +548,7 @@ export default function App() {
                 <button
                   type="submit"
                   className="home-search-btn"
-                  aria-label="검색"
+                  aria-label={isVietnamese ? 'Tìm kiếm' : 'Search'}
                 >
                   <Search size={20} />
                 </button>
@@ -577,7 +570,7 @@ export default function App() {
             <button
               type="button"
               className="home-ai-btn"
-              onClick={() => goCurrentLaws('10ㆍ27법난')}
+              onClick={() => goCurrentLaws('Sự kiện 27/10')}
             >
               {isVietnamese ? (
                 <>
@@ -587,9 +580,9 @@ export default function App() {
                 </>
               ) : (
                 <>
-                  지능형
+                  AI legal
                   <br />
-                  법령검색
+                  search
                 </>
               )}
             </button>
@@ -606,7 +599,7 @@ export default function App() {
                 className="recent-chip"
                 onClick={() => goCurrentLaws(kw)}
               >
-                {kw === '현행법령' && isVietnamese ? 'Luật hiện hành' : kw}
+                {kw === '현행법령' ? translateUiText('scopeCurrent', isVietnamese) : kw}
               </button>
             ))}
           </div>
@@ -626,7 +619,7 @@ export default function App() {
             <button
               type="button"
               className="quick-tile"
-              onClick={() => goCurrentLaws('시행령')}
+              onClick={() => goCurrentLaws(isVietnamese ? 'Nghị định' : 'Decree')}
             >
               <span className="quick-circle">
                 <FileText size={26} />
@@ -698,9 +691,9 @@ export default function App() {
                   </>
                 ) : (
                   <>
-                    바로가기
+                    Add
                     <br />
-                    추가
+                    shortcut
                   </>
                 )}
               </span>
@@ -722,7 +715,7 @@ export default function App() {
               <button
                 type="button"
                 className="crumb-home-btn"
-                aria-label="홈으로"
+                aria-label={isVietnamese ? 'Về trang chủ' : 'Go home'}
                 onClick={() => setScreen('home')}
               >
                 <Home size={15} />
@@ -765,8 +758,8 @@ export default function App() {
                 <button
                   type="button"
                   className="home-kbd-btn"
-                  title="한글 가상 키보드"
-                  aria-label="입력기"
+                  title={isVietnamese ? 'Bàn phím tiếng Việt' : 'Vietnamese keyboard'}
+                  aria-label={isVietnamese ? 'Công cụ nhập' : 'Input tools'}
                   onClick={() => setKbdTarget((prev) => (prev === 'list' ? null : 'list'))}
                 >
                   <Keyboard size={18} />
@@ -797,7 +790,7 @@ export default function App() {
                     value={filterLawType}
                     onChange={(e) => setFilterLawType(e.target.value)}
                   >
-                    <option value="전체">{isVietnamese ? 'Tất cả' : '전체'}</option>
+                    <option value="전체">{isVietnamese ? 'Tất cả' : 'All'}</option>
                     <option value="법률">{translateLawType('법률', isVietnamese)}</option>
                     <option value="대통령령">{translateLawType('대통령령', isVietnamese)}</option>
                   </select>
@@ -809,7 +802,7 @@ export default function App() {
                     value={filterMinistry}
                     onChange={(e) => setFilterMinistry(e.target.value)}
                   >
-                    <option value="전체">{isVietnamese ? 'Tất cả' : '전체'}</option>
+                    <option value="전체">{isVietnamese ? 'Tất cả' : 'All'}</option>
                     <option value="문화체육관광부">
                       {translateMinistry('문화체육관광부', isVietnamese)}
                     </option>
@@ -845,11 +838,11 @@ export default function App() {
 
           <div className="list-type-tabs" role="tablist">
             {[
-              { id: '법령명', vi: 'Tên luật' },
-              { id: '조문내용', vi: 'Nội dung điều' },
-              { id: '조문제목', vi: 'Tiêu đề điều' },
-              { id: '부칙', vi: 'Điều khoản bổ sung' },
-              { id: '제정·개정문', vi: 'Ban hành·Sửa đổi' },
+              { id: '법령명', vi: 'Tên luật', en: 'Law name' },
+              { id: '조문내용', vi: 'Nội dung điều', en: 'Article content' },
+              { id: '조문제목', vi: 'Tiêu đề điều', en: 'Article title' },
+              { id: '부칙', vi: 'Điều khoản bổ sung', en: 'Supplementary provisions' },
+              { id: '제정·개정문', vi: 'Ban hành·Sửa đổi', en: 'Enactment & amendment' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -859,7 +852,7 @@ export default function App() {
                 className={`list-type-tab ${activeListTab === tab.id ? 'active' : ''}`}
                 onClick={() => setActiveListTab(tab.id)}
               >
-                {isVietnamese ? tab.vi : tab.id}
+                {isVietnamese ? tab.vi : tab.en}
               </button>
             ))}
           </div>
@@ -885,11 +878,11 @@ export default function App() {
                 className="page-size-select"
                 value={pageSize}
                 onChange={(e) => setPageSize(Number(e.target.value))}
-                aria-label="표시 행 수"
+                aria-label={isVietnamese ? 'Số dòng hiển thị' : 'Rows per page'}
               >
-                <option value={15}>{isVietnamese ? '15 dòng' : '15행'}</option>
-                <option value={30}>{isVietnamese ? '30 dòng' : '30행'}</option>
-                <option value={50}>{isVietnamese ? '50 dòng' : '50행'}</option>
+                <option value={15}>{isVietnamese ? '15 dòng' : '15 rows'}</option>
+                <option value={30}>{isVietnamese ? '30 dòng' : '30 rows'}</option>
+                <option value={50}>{isVietnamese ? '50 dòng' : '50 rows'}</option>
               </select>
 
               <button
@@ -899,7 +892,7 @@ export default function App() {
                   notify(
                     isVietnamese
                       ? `Đã áp dụng hiển thị ${pageSize} dòng.`
-                      : `${pageSize}행 기준으로 목록을 적용했습니다.`,
+                      : `Applied a ${pageSize}-row page size.`,
                   )
                 }
               >
@@ -912,7 +905,7 @@ export default function App() {
                 className="history-select-top"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                aria-label="조회이력 정렬"
+                aria-label={isVietnamese ? 'Sắp xếp lịch sử' : 'Sort by history'}
               >
                 <option value="조회이력">{translateUiText('sortHistory', isVietnamese, '조회이력')}</option>
                 <option value="공포일자순">{translateUiText('sortDate', isVietnamese, '공포일자순')}</option>
@@ -923,14 +916,17 @@ export default function App() {
                 className="btn-save-outline"
                 onClick={() => {
                   const csvRows = [
-                    ['번호', '법령명', '공포일자', '법령종류', '공포번호', '시행일자', '제정·개정구분', '소관부처'].join(','),
+                    (isVietnamese
+                      ? ['STT', 'Tên văn bản', 'Ngày ban hành', 'Loại văn bản', 'Số ban hành', 'Ngày hiệu lực', 'Phân loại sửa đổi', 'Cơ quan chủ quản']
+                      : ['No.', 'Document title', 'Promulgated', 'Type', 'Number', 'Effective date', 'Amendment type', 'Agency']
+                    ).join(','),
                     ...filteredLaws.map((r) =>
                       [
                         r.no,
                         `"${translateLawName(r.name, isVietnamese)}"`,
                         r.promulgated,
                         translateLawType(r.lawType, isVietnamese),
-                        r.promulgatedNo,
+                        translateLegalMetadata(r.promulgatedNo, isVietnamese),
                         r.effective,
                         translateAmendmentType(r.amendmentType, isVietnamese),
                         `"${translateMinistry(r.ministry, isVietnamese)}"`,
@@ -939,8 +935,8 @@ export default function App() {
                   ].join('\n')
                   setSaveFormat('CSV')
                   setSaveModal({
-                    title: isVietnamese ? 'Lưu danh sách luật hiện hành' : '현행법령 목록 저장',
-                    filename: '현행법령_검색목록',
+                    title: isVietnamese ? 'Lưu danh sách luật hiện hành' : 'Save current legislation list',
+                    filename: isVietnamese ? 'danh-sach-luat-hien-hanh' : 'current-legislation-list',
                     content: csvRows,
                   })
                 }}
@@ -983,7 +979,7 @@ export default function App() {
                     </td>
                     <td>{item.promulgated}</td>
                     <td>{translateLawType(item.lawType, isVietnamese)}</td>
-                    <td>{item.promulgatedNo}</td>
+                    <td>{translateLegalMetadata(item.promulgatedNo, isVietnamese)}</td>
                     <td>{item.effective}</td>
                     <td>{translateAmendmentType(item.amendmentType, isVietnamese)}</td>
                     <td>{translateMinistry(item.ministry, isVietnamese)}</td>
@@ -1006,7 +1002,7 @@ export default function App() {
                 <button
                   type="button"
                   className="crumb-home-btn"
-                  aria-label="홈으로"
+                  aria-label={isVietnamese ? 'Về trang chủ' : 'Go home'}
                   onClick={() => setScreen('home')}
                 >
                   <Home size={15} />
@@ -1040,32 +1036,32 @@ export default function App() {
                   {
                     label: translateUiText('reasonTab', isVietnamese, '제정·개정이유'),
                     body: isVietnamese
-                      ? `[${translateLawName(selectedLaw.name, true)}] ${selectedLaw.status}\n\nNhằm phục hồi danh dự cho nạn nhân, giới Phật giáo bị ảnh hưởng bởi Sự kiện 27/10 và quy định cơ sở pháp lý về hỗ trợ y tế, xây dựng nhà tưởng niệm.`
-                      : `[${selectedLaw.name}] ${selectedLaw.status}\n\n◇ 제정·개정이유 및 주요내용\n10ㆍ27법난과 관련하여 피해를 입은 사람과 불교계의 명예를 회복시키고 의료지원금 지급 및 기념사업 추진에 관한 법적 근거를 정비하려는 것임.`,
+                      ? `[${translateLawName(selectedLaw.name, true)}] ${translateLegalMetadata(selectedLaw.status, true)}\n\nNhằm phục hồi danh dự cho nạn nhân và quy định cơ sở pháp lý cho các chương trình hỗ trợ liên quan.`
+                      : `[${translateLawName(selectedLaw.name, false)}] ${translateLegalMetadata(selectedLaw.status, false)}\n\nReason for enactment/amendment\nEstablishes the legal basis for restoring victims' honor and related public support programs.`,
                   },
                   {
                     label: translateUiText('compare3Tab', isVietnamese, '3단비교'),
                     body: isVietnamese
                       ? `Đối chiếu 3 cấp: Luật (${translateLawName(selectedLaw.name, true)}) ↔ Nghị định ↔ Thông tư.`
-                      : `[3단비교] 법률 (${selectedLaw.name}) ↔ 시행령 ↔ 시행규칙 조문별 위임 관계를 대조하여 열람할 수 있습니다.`,
+                      : `Three-level comparison: Act (${translateLawName(selectedLaw.name, false)}) ↔ Enforcement decree ↔ Enforcement rules.`,
                   },
                   {
                     label: translateUiText('compareOldNewTab', isVietnamese, '신구법비교'),
                     body: isVietnamese
                       ? `So sánh quy định cũ và quy định sửa đổi hiện hành (${selectedLaw.promulgated}).`
-                      : `[신구법비교] 종전 규정과 현행 개정 규정(${selectedLaw.promulgated})의 변경 조문을 좌·우로 비교합니다.`,
+                      : `Compare previous provisions with the current amended provisions (${selectedLaw.promulgated}) side by side.`,
                   },
                   {
                     label: translateUiText('systemChartTab', isVietnamese, '법령체계도'),
                     body: isVietnamese
                       ? `Sơ đồ hệ thống: Hiến pháp → Luật (${translateLawName(selectedLaw.name, true)}) → Nghị định.`
-                      : `[법령체계도] 상위법(헌법) → 법률(${selectedLaw.name}) → 대통령령(시행령) 체계 계층도입니다.`,
+                      : `Legislative hierarchy: Constitution → Act (${translateLawName(selectedLaw.name, false)}) → Presidential decree.`,
                   },
                   {
                     label: translateUiText('compareLawTab', isVietnamese, '법령비교'),
                     body: isVietnamese
                       ? `Đối chiếu các điều khoản tương đồng giữa các văn bản pháp luật.`
-                      : `[법령비교] 선택한 법령과 타 법령 간 유사 조문을 나란히 비교합니다.`,
+                      : 'Compare similar provisions between the selected legislation and other documents.',
                   },
                 ].map((item) => (
                   <button
@@ -1089,21 +1085,21 @@ export default function App() {
                 value={selectedHistory}
                 onChange={(e) => {
                   setSelectedHistory(e.target.value)
-                  notify(e.target.value)
+                  notify(translateLegalMetadata(e.target.value, isVietnamese))
                 }}
               >
                 {(selectedLaw.historyOptions || []).map((opt) => (
                   <option key={opt} value={opt}>
-                    {opt}
+                    {translateLegalMetadata(opt, isVietnamese)}
                   </option>
                 ))}
               </select>
 
-              <div className="detail-zoom-group" title="법령 본문 글자 크기 조절">
+              <div className="detail-zoom-group" title={isVietnamese ? 'Điều chỉnh cỡ chữ nội dung' : 'Adjust document font size'}>
                 <button
                   type="button"
                   className="page-zoom-btn"
-                  aria-label="글자 축소"
+                  aria-label={isVietnamese ? 'Giảm cỡ chữ' : 'Decrease font size'}
                   onClick={() => setArticleFontSize((s) => Math.max(12, s - 1))}
                 >
                   <Minus size={11} />
@@ -1111,7 +1107,7 @@ export default function App() {
                 <button
                   type="button"
                   className="page-zoom-val"
-                  title="100%로 초기화"
+                  title={isVietnamese ? 'Đặt lại cỡ chữ 100%' : 'Reset font size to 100%'}
                   onClick={() => setArticleFontSize(14)}
                 >
                   {Math.round((articleFontSize / 14) * 100)}%
@@ -1119,7 +1115,7 @@ export default function App() {
                 <button
                   type="button"
                   className="page-zoom-btn"
-                  aria-label="글자 확대"
+                  aria-label={isVietnamese ? 'Tăng cỡ chữ' : 'Increase font size'}
                   onClick={() => setArticleFontSize((s) => Math.min(26, s + 1))}
                 >
                   <Plus size={11} />
@@ -1138,8 +1134,8 @@ export default function App() {
                 <button
                   type="button"
                   className="pane-mini-icon-btn"
-                  title="목록으로 돌아가기"
-                  aria-label="목록 전환"
+                  title={isVietnamese ? 'Quay lại danh sách' : 'Back to list'}
+                  aria-label={isVietnamese ? 'Chuyển danh sách' : 'Toggle list'}
                   onClick={() => goCurrentLaws('')}
                 >
                   <ChevronsLeft size={13} />
@@ -1156,8 +1152,8 @@ export default function App() {
                 <button
                   type="button"
                   className="filter-search-btn"
-                  aria-label="결과내 검색"
-                  onClick={() => notify(isVietnamese ? 'Đã lọc kết quả.' : '결과내 검색을 적용했습니다.')}
+                  aria-label={isVietnamese ? 'Tìm trong kết quả' : 'Search within results'}
+                  onClick={() => notify(isVietnamese ? 'Đã lọc kết quả.' : 'Search filter applied.')}
                 >
                   <Search size={14} />
                 </button>
@@ -1185,7 +1181,7 @@ export default function App() {
                         </button>
                         <input
                           type="checkbox"
-                          aria-label={`${item.name} 선택`}
+                          aria-label={`${isVietnamese ? 'Chọn' : 'Select'} ${translateLawName(item.name, isVietnamese)}`}
                           checked={!!checkedLaws[item.id]}
                           onClick={(e) => e.stopPropagation()}
                           onChange={(e) =>
@@ -1196,7 +1192,7 @@ export default function App() {
                           }
                         />
                       </div>
-                      <div className="filter-law-meta">{item.status}</div>
+                      <div className="filter-law-meta">{translateLegalMetadata(item.status, isVietnamese)}</div>
                     </div>
                   )
                 })}
@@ -1207,7 +1203,7 @@ export default function App() {
                   <button
                     type="button"
                     className="page-num-btn"
-                    aria-label="처음"
+                    aria-label={isVietnamese ? 'Trang đầu' : 'First page'}
                     onClick={() => {
                       setCurrentPage(1)
                       setJumpPageInput('1')
@@ -1218,7 +1214,7 @@ export default function App() {
                   <button
                     type="button"
                     className="page-num-btn"
-                    aria-label="이전"
+                    aria-label={isVietnamese ? 'Trang trước' : 'Previous page'}
                     onClick={() => {
                       const next = Math.max(1, currentPage - 1)
                       setCurrentPage(next)
@@ -1243,7 +1239,7 @@ export default function App() {
                   <button
                     type="button"
                     className="page-num-btn"
-                    aria-label="다음"
+                    aria-label={isVietnamese ? 'Trang sau' : 'Next page'}
                     onClick={() => {
                       const next = Math.min(423, currentPage + 1)
                       setCurrentPage(next)
@@ -1255,7 +1251,7 @@ export default function App() {
                   <button
                     type="button"
                     className="page-num-btn"
-                    aria-label="끝"
+                    aria-label={isVietnamese ? 'Trang cuối' : 'Last page'}
                     onClick={() => {
                       setCurrentPage(423)
                       setJumpPageInput('423')
@@ -1271,7 +1267,7 @@ export default function App() {
                     className="page-jump-input"
                     value={jumpPageInput}
                     onChange={(e) => setJumpPageInput(e.target.value)}
-                    aria-label="이동 페이지"
+                    aria-label={isVietnamese ? 'Nhập số trang' : 'Page to go to'}
                   />
                   <span>/ 423</span>
                   <button
@@ -1283,18 +1279,18 @@ export default function App() {
                       setJumpPageInput(String(num))
                     }}
                   >
-                    {isVietnamese ? 'Đi' : '이동'}
+                    {isVietnamese ? 'Đi' : 'Go'}
                   </button>
                 </div>
               </div>
             </aside>
 
             {/* Middle pane: 조문 목차 */}
-            <nav className="article-toc-pane" aria-label="조문 목차">
+            <nav className="article-toc-pane" aria-label={isVietnamese ? 'Mục lục điều khoản' : 'Article table of contents'}>
               <div className="toc-law-heading">
                 {translateLawName(selectedLaw.name, isVietnamese)}
               </div>
-              <div className="toc-law-sub">{selectedLaw.status}</div>
+              <div className="toc-law-sub">{translateLegalMetadata(selectedLaw.status, isVietnamese)}</div>
 
               <div className="toc-tree-section">
                 <div className="toc-tree-head">
@@ -1344,8 +1340,8 @@ export default function App() {
                 {addendumOpen && (
                   <div style={{ fontWeight: 400, fontSize: 11, color: '#444', marginTop: 6 }}>
                     {isVietnamese
-                      ? `Điều khoản bổ sung <${selectedLaw.lawNo}, ${selectedLaw.promulgated}> Có hiệu lực kể từ ngày ban hành.`
-                      : `부칙 <${selectedLaw.lawNo}, ${selectedLaw.promulgated}> 이 법은 공포한 날부터 시행한다.`}
+                      ? `Điều khoản bổ sung <${translateLegalMetadata(selectedLaw.lawNo, true)}, ${selectedLaw.promulgated}> Có hiệu lực kể từ ngày ban hành.`
+                      : `Supplementary provisions <${translateLegalMetadata(selectedLaw.lawNo, false)}, ${selectedLaw.promulgated}> This law takes effect on the date of promulgation.`}
                   </div>
                 )}
               </div>
@@ -1367,8 +1363,8 @@ export default function App() {
                   <button
                     type="button"
                     className="tool-sq-btn"
-                    title="조문 복사"
-                    aria-label="조문 복사"
+                    title={isVietnamese ? 'Sao chép điều khoản' : 'Copy article'}
+                    aria-label={isVietnamese ? 'Sao chép điều khoản' : 'Copy article'}
                     onClick={handleCopySelectedOrAll}
                   >
                     <Copy size={14} />
@@ -1376,8 +1372,8 @@ export default function App() {
                   <button
                     type="button"
                     className="tool-sq-btn"
-                    title="음성듣기 (TTS)"
-                    aria-label="음성듣기"
+                    title={isVietnamese ? 'Đọc bằng giọng nói' : 'Read aloud'}
+                    aria-label={isVietnamese ? 'Đọc bằng giọng nói' : 'Read aloud'}
                     onClick={handleSpeak}
                   >
                     <Volume2 size={14} />
@@ -1385,8 +1381,8 @@ export default function App() {
                   <button
                     type="button"
                     className="tool-sq-btn"
-                    title="조문 전체 선택/해제"
-                    aria-label="조문 전체 선택"
+                    title={isVietnamese ? 'Chọn/Bỏ chọn toàn bộ điều khoản' : 'Select/deselect all articles'}
+                    aria-label={isVietnamese ? 'Chọn toàn bộ điều khoản' : 'Select all articles'}
                     onClick={() => {
                       const hasAny = Object.values(checkedArticles).some(Boolean)
                       if (hasAny) {
@@ -1405,14 +1401,14 @@ export default function App() {
                   <button
                     type="button"
                     className="tool-sq-btn"
-                    title="공유 링크 복사"
-                    aria-label="공유"
+                    title={isVietnamese ? 'Sao chép liên kết chia sẻ' : 'Copy share link'}
+                    aria-label={isVietnamese ? 'Chia sẻ' : 'Share'}
                     onClick={() => {
                       navigator.clipboard?.writeText(window.location.href).catch(() => {})
                       notify(
                         isVietnamese
                           ? 'Đã sao chép liên kết văn bản.'
-                          : '법령 공유 주소가 클립보드에 복사되었습니다.',
+                          : 'Document link copied to the clipboard.',
                       )
                     }}
                   >
@@ -1421,8 +1417,8 @@ export default function App() {
                   <button
                     type="button"
                     className={`tool-sq-btn ${favorites[selectedLaw.id] ? 'on' : ''}`}
-                    title="관심법령 등록"
-                    aria-label="관심법령"
+                    title={isVietnamese ? 'Lưu luật quan tâm' : 'Save as favorite'}
+                    aria-label={isVietnamese ? 'Luật quan tâm' : 'Favorite law'}
                     onClick={() => {
                       const next = !favorites[selectedLaw.id]
                       setFavorites((prev) => ({
@@ -1433,10 +1429,10 @@ export default function App() {
                         next
                           ? isVietnamese
                             ? 'Đã thêm vào luật quan tâm.'
-                            : '관심법령에 등록했습니다.'
+                            : 'Added to favorite laws.'
                           : isVietnamese
                             ? 'Đã bỏ khỏi luật quan tâm.'
-                            : '관심법령에서 해제했습니다.',
+                            : 'Removed from favorite laws.',
                       )
                     }}
                   >
@@ -1445,8 +1441,8 @@ export default function App() {
                   <button
                     type="button"
                     className={`tool-sq-btn ${hanjaMode ? 'on' : ''}`}
-                    title="한자 병기 변환"
-                    aria-label="한자 변환"
+                    title={isVietnamese ? 'Hiển thị dạng nguyên văn' : 'Show source form'}
+                    aria-label={isVietnamese ? 'Dạng nguyên văn' : 'Source form'}
                     onClick={() => setHanjaMode((v) => !v)}
                   >
                     <Languages size={14} />
@@ -1454,14 +1450,14 @@ export default function App() {
                   <button
                     type="button"
                     className="tool-sq-btn"
-                    title="법령 파일 저장"
-                    aria-label="저장"
+                    title={isVietnamese ? 'Lưu văn bản' : 'Save document'}
+                    aria-label={isVietnamese ? 'Lưu' : 'Save'}
                     onClick={() => {
                       setSaveFormat('TXT')
                       setSaveModal({
                         title: `${translateLawName(selectedLaw.name, isVietnamese)}`,
-                        filename: selectedLaw.shortName,
-                        content: `${translateLawName(selectedLaw.name, isVietnamese)}\n${selectedLaw.status}\n${selectedLaw.ministryDetail}\n\n${readerRef.current?.innerText || ''}`,
+                        filename: translateLawName(selectedLaw.shortName, isVietnamese),
+                        content: `${translateLawName(selectedLaw.name, isVietnamese)}\n${translateLegalMetadata(selectedLaw.status, isVietnamese)}\n${translateLegalMetadata(selectedLaw.ministryDetail, isVietnamese)}\n\n${readerRef.current?.innerText || ''}`,
                       })
                     }}
                   >
@@ -1470,8 +1466,8 @@ export default function App() {
                   <button
                     type="button"
                     className="tool-sq-btn"
-                    title="문서 인쇄 (Print)"
-                    aria-label="인쇄"
+                    title={isVietnamese ? 'In tài liệu' : 'Print document'}
+                    aria-label={isVietnamese ? 'In' : 'Print'}
                     onClick={() => window.print()}
                   >
                     <Printer size={14} />
@@ -1489,21 +1485,21 @@ export default function App() {
                     placeholder={
                       isVietnamese
                         ? 'Tìm từ khóa trong nội dung điều khoản...'
-                        : '법령 본문 내 단어 검색 (예: 위원회, 의료지원금)'
+                        : 'Search for a term in the document...'
                     }
                     autoFocus
                   />
                   <span className="match-badge">
                     {inlineMatchCount}
-                    {isVietnamese ? ' kết quả' : '건'}
+                    {isVietnamese ? ' kết quả' : ' matches'}
                   </span>
                   <button
                     type="button"
                     className="btn-collapse-all"
-                    title="가상 키보드"
+                    title={isVietnamese ? 'Bàn phím ảo' : 'Virtual keyboard'}
                     onClick={() => setKbdTarget((prev) => (prev === 'inline' ? null : 'inline'))}
                   >
-                    {isVietnamese ? 'Bàn phím' : '키보드'}
+                    {isVietnamese ? 'Bàn phím' : 'Keyboard'}
                   </button>
                   <button
                     type="button"
@@ -1527,13 +1523,13 @@ export default function App() {
                     {translateLawName(selectedLaw.abbr, isVietnamese)})
                   </span>
                 </h2>
-                <div className="reader-law-status">{selectedLaw.status}</div>
+                <div className="reader-law-status">{translateLegalMetadata(selectedLaw.status, isVietnamese)}</div>
               </div>
 
               <div className="reader-ministry-line">
                 {isVietnamese
-                  ? `${translateMinistry(selectedLaw.ministry, true)} · ${selectedLaw.ministryDetail}`
-                  : selectedLaw.ministryDetail}
+                  ? `${translateMinistry(selectedLaw.ministry, true)} · ${translateLegalMetadata(selectedLaw.ministryDetail, true)}`
+                  : `${translateMinistry(selectedLaw.ministry, false)} · ${translateLegalMetadata(selectedLaw.ministryDetail, false)}`}
               </div>
 
               <div style={{ fontSize: articleFontSize }}>
@@ -1550,20 +1546,20 @@ export default function App() {
                           <button
                             type="button"
                             className="badge-side-btn"
-                            title="조문연혁"
+                            title={isVietnamese ? 'Thông tin lịch sử điều khoản' : 'Article history'}
                             onClick={() =>
                               setInfoModal({
                                 title: `${art.no}${art.title ? `(${art.title})` : ''}`,
-                                body: `${translateLawName(selectedLaw.name, isVietnamese)} ${art.no}\n\n• ${selectedLaw.promulgated} ${selectedLaw.amendmentType} (${selectedLaw.lawNo})\n• ${selectedLaw.effective}`,
+                                body: `${translateLawName(selectedLaw.name, isVietnamese)} ${art.no}\n\n• ${selectedLaw.promulgated} ${translateAmendmentType(selectedLaw.amendmentType, isVietnamese)} (${translateLegalMetadata(selectedLaw.lawNo, isVietnamese)})\n• ${selectedLaw.effective}`,
                               })
                             }
                           >
-                            {isVietnamese ? 'LS' : '연'}
+                            {isVietnamese ? 'LS' : 'History'}
                           </button>
                           <button
                             type="button"
                             className="badge-side-btn"
-                            title="위임·연관조문"
+                            title={isVietnamese ? 'Điều khoản liên quan' : 'Related provisions'}
                             onClick={() =>
                               setInfoModal({
                                 title: `${art.no}`,
@@ -1571,14 +1567,14 @@ export default function App() {
                               })
                             }
                           >
-                            {isVietnamese ? 'Lịch sử' : '연혁'}
+                            {isVietnamese ? 'Liên quan' : 'Related'}
                           </button>
                         </div>
 
                         <input
                           type="checkbox"
                           className="article-check"
-                          aria-label={`${art.no} 선택`}
+                          aria-label={`${isVietnamese ? 'Chọn' : 'Select'} ${art.no}`}
                           checked={!!checkedArticles[art.id]}
                           onChange={(e) =>
                             setCheckedArticles((prev) => ({
@@ -1595,9 +1591,6 @@ export default function App() {
                               {art.title ? `(${art.title})` : ''}
                             </span>
                             <HighlightText text={art.content} keyword={inlineFindText} />
-                            {art.note && !isVietnamese && (
-                              <span className="article-amend-note">{art.note}</span>
-                            )}
                           </p>
 
                           {art.items && (
@@ -1619,9 +1612,6 @@ export default function App() {
                                     text={`${para.symbol} ${para.text}`}
                                     keyword={inlineFindText}
                                   />
-                                  {para.note && !isVietnamese && (
-                                    <span className="article-amend-note">{para.note}</span>
-                                  )}
                                 </p>
                                 {para.items && (
                                   <ul className="article-ho-list">
@@ -1646,22 +1636,22 @@ export default function App() {
         </main>
       )}
 
-      {/* Virtual Korean Keyboard */}
+      {/* Virtual Vietnamese Keyboard */}
       {kbdTarget && (
-        <div className="kbd-floating" role="dialog" aria-label="한글 가상 키보드">
+        <div className="kbd-floating" role="dialog" aria-label={isVietnamese ? 'Bàn phím tiếng Việt' : 'Vietnamese keyboard'}>
           <div className="modal-header" style={{ marginBottom: 6, paddingBottom: 6 }}>
-            <h3>{isVietnamese ? 'Bàn phím tiếng Hàn' : '한글·법령 입력기'}</h3>
+            <h3>{isVietnamese ? 'Bàn phím tiếng Việt' : 'Vietnamese keyboard'}</h3>
             <button
               type="button"
               className="modal-close-btn"
               onClick={() => setKbdTarget(null)}
-              aria-label="닫기"
+              aria-label={isVietnamese ? 'Đóng' : 'Close'}
             >
               <X size={16} />
             </button>
           </div>
           <div className="kbd-keys-grid">
-            {KOREAN_KEYS.map((k) => (
+            {INPUT_KEYS.map((k) => (
               <button
                 key={k}
                 type="button"
@@ -1676,14 +1666,14 @@ export default function App() {
               className="kbd-key wide"
               onClick={() => appendVirtualKey(' ')}
             >
-              {isVietnamese ? 'Dấu cách' : '띄어쓰기'}
+              {isVietnamese ? 'Dấu cách' : 'Space'}
             </button>
             <button
               type="button"
               className="kbd-key wide"
               onClick={backspaceVirtualKey}
             >
-              {isVietnamese ? '← Xóa' : '← 지우기'}
+              {isVietnamese ? '← Xóa' : '← Delete'}
             </button>
           </div>
         </div>
@@ -1704,7 +1694,7 @@ export default function App() {
               </button>
             </div>
             <p style={{ margin: '0 0 10px', fontSize: 13, color: '#555' }}>
-              {isVietnamese ? 'Chọn định dạng tệp cần lưu:' : '저장할 문서 형식을 선택하십시오.'}
+              {isVietnamese ? 'Chọn định dạng tệp cần lưu:' : 'Select a file format:'}
             </p>
             <div className="format-selector-grid">
               {['HWP', 'PDF', 'DOC', 'TXT', 'HTML', 'CSV'].map((fmt) => (
@@ -1724,14 +1714,14 @@ export default function App() {
                 className="btn-reset-white"
                 onClick={() => setSaveModal(null)}
               >
-                {isVietnamese ? 'Hủy' : '취소'}
+                {isVietnamese ? 'Hủy' : 'Cancel'}
               </button>
               <button
                 type="button"
                 className="btn-search-navy"
                 onClick={triggerFileDownload}
               >
-                {isVietnamese ? 'Tải xuống' : '다운로드'}
+                {isVietnamese ? 'Tải xuống' : 'Download'}
               </button>
             </div>
           </div>
@@ -1771,22 +1761,22 @@ export default function App() {
               }}
             >
               <label className="modal-field">
-                <span>{isVietnamese ? 'Tên lối tắt' : '바로가기 이름'}</span>
+                <span>{isVietnamese ? 'Tên lối tắt' : 'Shortcut name'}</span>
                 <input
                   type="text"
                   value={newShortcutLabel}
                   onChange={(e) => setNewShortcutLabel(e.target.value)}
-                  placeholder="예: 10ㆍ27법난법"
+                  placeholder={isVietnamese ? 'Ví dụ: Luật Sự kiện 27/10' : 'Example: October 27 Incident Act'}
                   required
                 />
               </label>
               <label className="modal-field">
-                <span>{isVietnamese ? 'Từ khóa tìm kiếm (tùy chọn)' : '연결 검색어 (선택)'}</span>
+                <span>{isVietnamese ? 'Từ khóa tìm kiếm (tùy chọn)' : 'Search term (optional)'}</span>
                 <input
                   type="text"
                   value={newShortcutQuery}
                   onChange={(e) => setNewShortcutQuery(e.target.value)}
-                  placeholder="예: 10ㆍ27법난"
+                  placeholder={isVietnamese ? 'Ví dụ: Sự kiện 27/10' : 'Example: October 27 Incident'}
                 />
               </label>
               <div className="modal-footer-btns">
@@ -1795,10 +1785,10 @@ export default function App() {
                   className="btn-reset-white"
                   onClick={() => setShortcutModalOpen(false)}
                 >
-                  {isVietnamese ? 'Hủy' : '취소'}
+                  {isVietnamese ? 'Hủy' : 'Cancel'}
                 </button>
                 <button type="submit" className="btn-search-navy">
-                  {isVietnamese ? 'Thêm' : '추가'}
+                  {isVietnamese ? 'Thêm' : 'Add'}
                 </button>
               </div>
             </form>
@@ -1838,7 +1828,7 @@ export default function App() {
                 className="btn-search-navy"
                 onClick={() => setInfoModal(null)}
               >
-                {isVietnamese ? 'Đóng' : '닫기'}
+                {isVietnamese ? 'Đóng' : 'Close'}
               </button>
             </div>
           </div>
