@@ -33,14 +33,14 @@
   color: #333;
 }
 
-.kr-badge {
+.vn-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0 4px;
   height: 14px;
   border-radius: 2px;
-  background: linear-gradient(180deg, #c62828 50%, #1565c0 50%);
+  background: #d71920;
   color: #fff;
   font-size: 9px;
   font-weight: 700;
@@ -156,24 +156,29 @@
   gap: 10px;
 }
 
-.taegeuk-mark {
+.vietnam-mark {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, #d32f2f 0deg 180deg, #1565c0 180deg 360deg);
+  background: #da251d;
   position: relative;
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
 
-.taegeuk-mark::after {
-  content: '';
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 0 2px #1565c0;
+.vietnam-mark::after {
+  content: '★';
+  color: #ffde00;
+  font-size: 23px;
+  line-height: 1;
+}
+
+.cms-link-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
 }
 
 .logo-text-wrap {
@@ -451,9 +456,7 @@
   border-color: #c5d7f2;
 }
 
-/* =========================================================
-   SCREEN 2: CURRENT LAWS LIST (Full Screen)
-   ========================================================= */
+/* ===== CMS link (opens the separate CMS-decaf admin app) ===== */
 .list-main {
   flex: 1;
   width: 100%;
@@ -885,7 +888,7 @@
   flex: 1;
 }
 
-/* Left pane: 결과내검색 + law list */
+/* Left pane: result search and law list */
 .result-filter-pane {
   border: 1px solid #d5dce6;
   border-radius: 6px;
@@ -1043,7 +1046,7 @@
   font-size: 11px;
 }
 
-/* Middle pane: 조문 목차 */
+/* Middle pane: article table of contents */
 .article-toc-pane {
   border: 1px solid #d5dce6;
   border-radius: 6px;
@@ -1128,7 +1131,7 @@
   cursor: pointer;
 }
 
-/* Right pane: 조문 본문 */
+/* Right pane: article body */
 .article-reader-pane {
   border: 1px solid #d5dce6;
   border-radius: 6px;

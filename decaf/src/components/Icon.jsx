@@ -19,7 +19,7 @@ export function Icon({ name, size = 16 }) {
       return (<svg {...p} fill="none" stroke="currentColor" strokeWidth="2"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" /></svg>)
     case 'star':
       return (<svg {...p} fill="none" stroke="currentColor" strokeWidth="2"><path d="m12 3 2.7 5.7 6.3.9-4.5 4.4 1 6.2L12 17.8 6.5 20.2l1-6.2L3 9.6l6.3-.9z" strokeLinejoin="round" /></svg>)
-    case 'hanja':
+    case 'text':
       return (<svg {...p} fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" strokeLinecap="round" /></svg>)
     case 'download':
       return (<svg {...p} fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16" strokeLinecap="round" strokeLinejoin="round" /></svg>)

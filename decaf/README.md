@@ -1,5 +1,7 @@
 # React + Vite
 
+Trang web công khai của hệ thống tra cứu pháp luật Việt Nam. Xem [README gốc](../README.md) để biết cách chạy cùng backend ([`BE-decaf/my-node-app`](../BE-decaf/my-node-app)) và CMS ([`CMS-decaf`](../CMS-decaf)). Nếu không có backend, trang vẫn chạy được nhờ dữ liệu mẫu trong `src/data/law.js`.
+
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
 Currently, two official plugins are available:

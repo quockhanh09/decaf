@@ -10,7 +10,7 @@
   --accent: #1d63d8;
   --accent-soft: #eaf1fc;
   --highlight: #ffe58a;
-  --sans: 'Malgun Gothic', '맑은 고딕', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+  --sans: 'Be Vietnam Pro', 'Segoe UI', Arial, system-ui, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
 
   font: 14px/1.5 var(--sans);
