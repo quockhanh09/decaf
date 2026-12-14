@@ -376,14 +376,6 @@ export default function App() {
 
           <div className="util-right">
             <VietnameseTranslator isVietnamese={isVietnamese} onToggle={toggleLanguage} />
-            <a
-              href={CMS_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="util-link cms-link-label"
-            >
-              <ExternalLink size={13} /> Quản trị CMS
-            </a>
             <div className="page-zoom-box" title={isVietnamese ? 'Điều chỉnh tỷ lệ trang' : 'Adjust page zoom'}>
               <button
                 type="button"
