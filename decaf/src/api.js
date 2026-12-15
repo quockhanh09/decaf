@@ -12,8 +12,28 @@ async function request(path) {
   return res.json()
 }
 
+function normalizeLaw(law) {
+  const articles = Array.isArray(law?.articles) ? law.articles : []
+  const tocArticles = Array.isArray(law?.tocArticles)
+    ? law.tocArticles
+    : articles.map((article) => ({
+        id: article.id,
+        label: `${article.no || ''}${article.title ? ` ${article.title}` : ''}`.trim(),
+      }))
+
+  return {
+    ...law,
+    articles,
+    historyOptions: Array.isArray(law?.historyOptions) ? law.historyOptions : [],
+    tocArticles,
+  }
+}
+
 export const fetchSiteSettings = () => request('/api/site-settings')
 export const fetchQuickLinks = () => request('/api/quick-links')
-export const fetchLaws = () => request('/api/laws')
+export const fetchLaws = async () => {
+  const laws = await request('/api/laws')
+  return Array.isArray(laws) ? laws.map(normalizeLaw) : []
+}
 
 export { API_BASE }
